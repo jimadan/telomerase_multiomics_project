@@ -1,0 +1,17 @@
+sample_id	dataset_id	group	condition	batch	sex	age	tissue	platform	species	treatment	tert_status
+SAMPLE_01.m-TERT-AD-Cortical-Neurons-CTL-1	GSE163523	telomerase_active	CTL_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_02.m-TERT-AD-Cortical-Neurons-CTL-2	GSE163523	telomerase_active	CTL_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_03.m-TERT-AD-Cortical-Neurons-CTL-3	GSE163523	telomerase_active	CTL_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_04.m-TERT-AD-Cortical-Neurons-CTL-4	GSE163523	telomerase_active	CTL_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_05.m-TERT-AD-Cortical-Neurons-TAM-1	GSE163523	telomerase_active	TAM_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_06.m-TERT-AD-Cortical-Neurons-TAM-2	GSE163523	telomerase_active	TAM_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_07.m-TERT-AD-Cortical-Neurons-TAM-3	GSE163523	telomerase_active	TAM_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_08.m-TERT-AD-Cortical-Neurons-TAM-4	GSE163523	telomerase_active	TAM_cortical	1	unknown	unknown	Mouse cortical neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_09.m-TERT-AD-Hippocampal-Neurons-CTL-1	GSE163523	telomerase_active	CTL_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_10.m-TERT-AD-Hippocampal-Neurons-CTL-2	GSE163523	telomerase_active	CTL_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_11.m-TERT-AD-Hippocampal-Neurons-CTL-3	GSE163523	telomerase_active	CTL_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_12.m-TERT-AD-Hippocampal-Neurons-CTL-4	GSE163523	telomerase_active	CTL_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Control	control
+SAMPLE_13.m-TERT-AD-Hippocampal-Neurons-TAM-1	GSE163523	telomerase_active	TAM_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_14.m-TERT-AD-Hippocampal-Neurons-TAM-2	GSE163523	telomerase_active	TAM_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_15.m-TERT-AD-Hippocampal-Neurons-TAM-3	GSE163523	telomerase_active	TAM_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Treated	TERT_active
+SAMPLE_16.m-TERT-AD-Hippocampal-Neurons-TAM-4	GSE163523	telomerase_active	TAM_hippocampal	1	unknown	unknown	Mouse hippocampal neurons	RNA-seq	Mus musculus	Treated	TERT_active

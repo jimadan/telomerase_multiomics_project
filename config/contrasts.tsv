@@ -1,0 +1,7 @@
+contrast_id	dataset_id	test_condition	reference_condition	model_type	description
+GSE104415_TERT_high_vs_low	GSE104415	TERT_high	TERT_low	limma_or_deseq2	TERT-high hepatocytes compared with TERT-low hepatocytes
+GSE163523_TAM_cortical_vs_CTL_cortical	GSE163523	TAM_cortical	CTL_cortical	limma_or_deseq2	TERT activation in cortical neurons compared with control
+GSE163523_TAM_hippocampal_vs_CTL_hippocampal	GSE163523	TAM_hippocampal	CTL_hippocampal	limma_or_deseq2	TERT activation in hippocampal neurons compared with control
+GSE239687_KO_vs_WT	GSE239687	TERT_KO	WT	limma_or_deseq2	Telomerase knockout compared with wild type
+GSE241725_KO_UT_vs_WT_UT	GSE241725	KO_UT	WT_UT	limma_or_deseq2	TERT knockout compared with wild type in untreated colon
+GSE241725_KO_DSS_vs_WT_DSS	GSE241725	KO_DSS	WT_DSS	limma_or_deseq2	TERT knockout compared with wild type in DSS-treated colon

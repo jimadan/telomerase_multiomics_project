@@ -1,0 +1,10 @@
+gene_set_id	source	category	file_or_collection	description
+HALLMARK_P53_PATHWAY	msigdbr	aging_cancer	H	Hallmark p53 pathway
+HALLMARK_MTORC1_SIGNALING	msigdbr	metabolism	H	Hallmark mTORC1 signaling
+HALLMARK_INFLAMMATORY_RESPONSE	msigdbr	inflammation	H	Hallmark inflammatory response
+HALLMARK_TNFA_SIGNALING_VIA_NFKB	msigdbr	inflammation	H	Hallmark TNFA signaling via NFKB
+HALLMARK_OXIDATIVE_PHOSPHORYLATION	msigdbr	metabolism	H	Hallmark oxidative phosphorylation
+HALLMARK_GLYCOLYSIS	msigdbr	metabolism	H	Hallmark glycolysis
+TERT_TARGETS	custom	telomerase	data/gene_sets/TERT_TARGETS.gmt	User-provided or curated TERT target genes
+GESERICK_TERT_TARGETS_DN	custom	telomerase	data/gene_sets/GESERICK_TERT_TARGETS_DN.v2026.1.Hs.gmt	MSigDB TERT target genes down-regulated signature
+SENESCENCE_CUSTOM	custom	aging	data/gene_sets/SENESCENCE_CUSTOM.gmt	User-provided senescence genes

@@ -1,0 +1,7 @@
+sample_id	dataset_id	group	condition	batch	sex	age	tissue	platform	species	tert_status
+Tert_pos_1	GSE104415	telomerase_active	TERT_high	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_high
+Tert_pos_2	GSE104415	telomerase_active	TERT_high	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_high
+Tert_pos_3	GSE104415	telomerase_active	TERT_high	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_high
+Tert_neg_1	GSE104415	telomerase_active	TERT_low	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_low
+Tert_neg_2	GSE104415	telomerase_active	TERT_low	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_low
+Tert_neg_3	GSE104415	telomerase_active	TERT_low	1	unknown	2 months	hepatocytes	RNA-seq	Mus musculus	TERT_low

@@ -1,0 +1,8 @@
+data/raw/*
+data/processed/*
+results/*
+*.RData
+*.Rhistory
+*.html
+!data/raw/README.md
+!results/.gitkeep
