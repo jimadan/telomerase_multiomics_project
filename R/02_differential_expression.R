@@ -1,76 +1,109 @@
 suppressPackageStartupMessages({
   library(tidyverse)
-  library(DESeq2)
   library(limma)
 })
-
 source("R/00_setup.R")
 
-run_limma_contrast <- function(norm, metadata, test_condition, reference_condition) {
-  keep <- metadata$condition %in% c(test_condition, reference_condition)
-  metadata <- metadata[keep, , drop = FALSE]
-  norm <- norm[, metadata$sample_id, drop = FALSE]
-  metadata$condition <- factor(metadata$condition, levels = c(reference_condition, test_condition))
+run_limma <- function(mat, meta, test, ref) {
+  keep <- meta$condition %in% c(test, ref)
 
-  design <- model.matrix(~ condition, data = metadata)
-  fit <- lmFit(norm, design)
+  mat <- mat[, keep, drop = FALSE]
+  meta <- meta[keep, , drop = FALSE]
+
+  meta$condition <- factor(
+    meta$condition,
+    levels = c(ref, test)
+  )
+
+  design <- model.matrix(
+    ~condition,
+    meta
+  )
+
+  fit <- lmFit(
+    mat,
+    design
+  )
+
   fit <- eBayes(fit)
-  topTable(fit, coef = 2, number = Inf, sort.by = "P") %>%
+
+  topTable(
+    fit,
+    coef = 2,
+    number = Inf,
+    sort.by = "P"
+  ) %>%
     rownames_to_column("gene_id") %>%
-    dplyr::rename(log2FoldChange = logFC, pvalue = P.Value, padj = adj.P.Val)
+    dplyr::rename(
+      log2FoldChange = logFC,
+      pvalue = P.Value,
+      padj = adj.P.Val,
+      statistic = t
+    )
 }
 
-# class(norm)
-# class(metadata)
-# print(typeof(norm))
-# print(typeof(metadata))
-
-# res <- run_limma_contrast(
-#   norm,
-#   metadata,
-#   test_condition = "KO",
-#   reference_condition = "WT"
-# )
-
-# print(colnames(res))
-
-normalized_datasets <- readRDS("data/processed/normalized_datasets.rds")
+norm <- readRDS(
+  "data/processed/normalized_datasets.rds"
+)
 
 de_results <- list()
 
 for (i in seq_len(nrow(contrasts))) {
-  contrast <- contrasts[i, ]
-  dataset_obj <- purrr::detect(normalized_datasets, ~ .x$dataset_id == contrast$dataset_id)
+  c <- contrasts[i, ]
 
-  if (is.null(dataset_obj)) {
-    message("Skipping contrast ", contrast$contrast_id, ": normalized dataset not found.")
-    next
-  }
+  obj <- detect(
+    norm,
+    ~ .x$dataset_id == c$dataset_id
+  )
 
-  result <- run_limma_contrast(
-    norm = dataset_obj$matrix,
-    metadata = dataset_obj$metadata,
-    test_condition = contrast$test_condition,
-    reference_condition = contrast$reference_condition
+  if (is.null(obj)) next
+
+  region <- if ("region" %in% colnames(c)) c$region else NULL
+
+
+  cat("\nContrast:", c$contrast_id, "\n")
+  print(c$test_condition)
+  print(c$reference_condition)
+  print(table(obj$metadata$condition))
+
+  res <- run_limma(
+    obj$matrix,
+    obj$metadata,
+    c$test_condition,
+    c$reference_condition
   ) %>%
     mutate(
-      contrast_id = contrast$contrast_id,
-      dataset_id = contrast$dataset_id,
-      test_condition = contrast$test_condition,
-      reference_condition = contrast$reference_condition,
+      dataset_id = c$dataset_id,
+      contrast_id = c$contrast_id,
+      test_condition = c$test_condition,
+      reference_condition = c$reference_condition,
       direction = case_when(
-        log2FoldChange > 0 ~ "up_in_test",
-        log2FoldChange < 0 ~ "down_in_test",
+        log2FoldChange > 0 ~ "up",
+        log2FoldChange < 0 ~ "down",
         TRUE ~ "neutral"
       )
     )
 
-  de_results[[contrast$contrast_id]] <- result
-  write_table(result, file.path("results/differential_expression", paste0(contrast$contrast_id, "_DE.tsv")))
+  de_results[[c$contrast_id]] <- res
+
+  write_table(
+    res,
+    paste0(
+      "results/differential_expression/",
+      c$contrast_id,
+      "_DE.tsv"
+    )
+  )
 }
 
-combined_de <- bind_rows(de_results)
-write_table(combined_de, "results/differential_expression/all_contrasts_DE.tsv")
-saveRDS(de_results, "data/processed/de_results.rds")
-message("Differential expression complete.")
+saveRDS(
+  de_results,
+  "data/processed/de_results.rds"
+)
 
+write_table(
+  bind_rows(de_results),
+  "results/differential_expression/all_DE.tsv"
+)
+
+message("DE completed")

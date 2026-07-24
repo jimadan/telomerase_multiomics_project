@@ -1,21 +1,57 @@
+rm(list = ls())
+options(stringsAsFactors = FALSE, scipen = 999)
+set.seed(1234)
+
 suppressPackageStartupMessages({
   library(tidyverse)
   library(data.table)
-  library(matrixStats)
 })
 
 source("R/utils.R")
 
-datasets <- read_tsv_safely("config/datasets.tsv")
-contrasts <- read_tsv_safely("config/contrasts.tsv")
-gene_sets_config <- read_tsv_safely("config/gene_sets.tsv")
+load_config <- function(path, required_cols = NULL) {
+  x <- read_tsv_safely(path)
+  if (!is.null(required_cols)) {
+    miss <- setdiff(required_cols, colnames(x))
+    if (length(miss) > 0) {
+      stop(basename(path), " missing: ", paste(miss, collapse = ", "))
+    }
+  }
+  x
+}
 
-dir.create("data/processed", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/qc", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/differential_expression", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/integration", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/enrichment", recursive = TRUE, showWarnings = FALSE)
-dir.create("results/signature", recursive = TRUE, showWarnings = FALSE)
+datasets <- load_config(
+  "config/datasets.tsv",
+  c("dataset_id", "expression_file", "metadata_file", "assay_type")
+)
 
-message("Loaded project configuration.")
+contrasts <- load_config(
+  "config/contrasts.tsv",
+  c(
+    "contrast_id",
+    "dataset_id",
+    "test_condition",
+    "reference_condition"
+  )
+)
 
+gene_sets_config <- load_config(
+  "config/gene_sets.tsv",
+  c("source", "file_or_collection")
+)
+
+dirs <- c(
+  "data/processed",
+  "results/qc",
+  "results/differential_expression",
+  "results/enrichment",
+  "results/meta_analysis",
+  "results/signature",
+  "results/tai",
+  "results/figures",
+  "results/tables"
+)
+
+walk(dirs, ~ dir.create(.x, recursive = TRUE, showWarnings = FALSE))
+
+message("Project initialized")

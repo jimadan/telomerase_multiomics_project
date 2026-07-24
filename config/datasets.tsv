@@ -1,5 +1,5 @@
 dataset_id	accession	group	expected_signature	assay_type	species	expression_file	metadata_file	gene_id_type	notes
 GSE104415	GSE104415	telomerase_active	rejuvenation	rnaseq_counts	Mus musculus	data/raw/GSE104415_expression.tsv	data/metadata/GSE104415_metadata.tsv	symbol	Hepatocyte TERT-high vs TERT-low counts imported from local source folder
-GSE163523	GSE163523	telomerase_active	rejuvenation	pending_merge	Mus musculus	data/raw/GSE163523_expression.tsv	data/metadata/GSE163523_metadata.tsv	symbol	Per-sample HTSeq count files found; merge required before main pipeline
-GSE239687	GSE239687	telomerase_KO	senescence	scrna_10x	Mus musculus	data/raw/GSE239687_expression.tsv	data/metadata/GSE239687_metadata.tsv	symbol	10x scRNA-seq files found; analyze separately or pseudobulk first
 GSE241725	GSE241725	telomerase_KO	senescence	rnaseq_counts	Mus musculus	data/raw/GSE241725_expression.tsv	data/metadata/GSE241725_metadata.tsv	symbol	Colon RNA-seq; includes GSM7734401 as one TERT KO untreated sample
+GSE163523	GSE163523	telomerase_activation	rejuvenation	rnaseq_counts	Mus musculus	data/raw/GSE163523_expression.tsv	data/metadata/GSE163523_metadata.tsv	ensembl	Mouse cortical and hippocampal neurons; inducible TERT activation (TAM) vs control (CTL)
+Gao_TERT_KO_Endothelium_scRNA	Gao_TERT_KO_Endothelium_scRNA	telomerase_KO	senescence	scRNAseq	Mus musculus	data/raw/Gao_pseudobulk_counts.tsv	data/metadata/Gao_pseudobulk_metadata.tsv	symbol	TERT knockout endothelial single-cell RNA-seq converted to pseudobulk

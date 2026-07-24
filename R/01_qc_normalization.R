@@ -1,84 +1,87 @@
 suppressPackageStartupMessages({
   library(tidyverse)
-  library(ggrepel)
-  library(pheatmap)
   library(DESeq2)
   library(limma)
+  library(ggrepel)
 })
-
 source("R/00_setup.R")
 
-normalize_dataset <- function(dataset_row) {
-  dataset_id <- dataset_row$dataset_id
-  expr_path <- dataset_row$expression_file
-  metadata_path <- dataset_row$metadata_file
+normalize_dataset <- function(row) {
+  id <- row$dataset_id
+  message("Processing ", id)
 
-  if (dataset_row$assay_type %in% c("pending_merge", "scrna_10x")) {
-    message("Skipping ", dataset_id, ": assay_type is ", dataset_row$assay_type, ". Preprocessing is required first.")
-    return(NULL)
-  }
+  expr <- read_expression_matrix(row$expression_file)
+  meta <- read_tsv_safely(row$metadata_file)
+  meta$sample_id <- as.character(meta$sample_id)
 
-  if (!file.exists(expr_path) || !file.exists(metadata_path)) {
-    message("Skipping ", dataset_id, ": expression or metadata file not found.")
-    return(NULL)
-  }
+  samples <- intersect(colnames(expr), meta$sample_id)
+  if (length(samples) == 0) stop(id, ": no samples")
 
-  expr <- read_expression_matrix(expr_path)
-  metadata <- read_tsv_safely(metadata_path)
+  expr <- expr[, samples, drop = FALSE]
+  meta <- meta[match(samples, meta$sample_id), , drop = FALSE]
+  meta <- meta %>% mutate(across(where(is.character), as.factor))
 
-  missing_samples <- setdiff(metadata$sample_id, colnames(expr))
-  if (length(missing_samples) > 0) {
-    stop(dataset_id, " metadata samples missing from expression matrix: ", paste(missing_samples, collapse = ", "), call. = FALSE)
-  }
-
-  expr <- expr[, metadata$sample_id, drop = FALSE]
-  is_counts <- detect_count_matrix(expr)
-
-  if (is_counts) {
-    dds <- DESeqDataSetFromMatrix(
-      countData = round(expr),
-      colData = metadata %>% column_to_rownames("sample_id"),
-      design = ~ condition
-    )
+  if (detect_count_matrix(expr)) {
+    dds <- DESeqDataSetFromMatrix(round(expr), meta, design = ~condition)
     dds <- dds[rowSums(counts(dds)) >= 10, ]
-    dds <- estimateSizeFactors(dds)
     norm <- assay(vst(dds, blind = TRUE))
   } else {
     norm <- expr
-    if (max(norm, na.rm = TRUE) > 50) {
-      norm <- log2(norm + 1)
-    }
-    norm <- limma::normalizeBetweenArrays(norm, method = "quantile")
+    if (max(norm, na.rm = TRUE) > 50) norm <- log2(norm + 1)
+    norm <- normalizeBetweenArrays(norm)
   }
 
-  sample_stats <- tibble(
-    sample_id = colnames(norm),
-    dataset_id = dataset_id,
-    detected_features = colSums(is.finite(norm) & norm > 0),
-    median_expression = apply(norm, 2, median, na.rm = TRUE)
-  ) %>%
-    left_join(metadata, by = c("sample_id", "dataset_id"))
+  norm <- norm[rowVars(norm) > 1e-8, , drop = FALSE]
 
-  write_table(sample_stats, file.path("results/qc", paste0(dataset_id, "_sample_qc.tsv")))
-  write_table(as.data.frame(norm) %>% rownames_to_column("gene_id"), file.path("data/processed", paste0(dataset_id, "_normalized.tsv")))
+  qc <- tibble(
+    sample_id = colnames(norm),
+    dataset_id = id,
+    detected_features = colSums(norm > 0),
+    median_expression = apply(norm, 2, median)
+  ) %>%
+    left_join(meta, by = "sample_id")
+
+  write_table(qc, paste0("results/qc/", id, "_QC.tsv"))
 
   pca <- prcomp(t(norm), scale. = TRUE)
-  pca_df <- as_tibble(pca$x[, 1:2], rownames = "sample_id") %>%
-    left_join(metadata, by = "sample_id")
 
-  p <- ggplot(pca_df, aes(PC1, PC2, color = condition, label = sample_id)) +
+  pca_df <- as_tibble(
+    pca$x[, 1:2],
+    rownames = "sample_id"
+  ) %>%
+    left_join(meta, by = "sample_id")
+
+  p <- ggplot(
+    pca_df,
+    aes(PC1, PC2, color = condition, label = sample_id)
+  ) +
     geom_point(size = 3) +
-    ggrepel::geom_text_repel(max.overlaps = 20, size = 3) +
-    theme_bw() +
-    labs(title = paste(dataset_id, "PCA after normalization"))
+    geom_text_repel(size = 3) +
+    theme_bw()
 
-  ggsave(file.path("results/qc", paste0(dataset_id, "_pca.png")), p, width = 7, height = 5, dpi = 150)
+  ggsave(
+    paste0("results/qc/", id, "_PCA.png"),
+    p,
+    width = 7,
+    height = 5,
+    dpi = 150
+  )
 
-  list(dataset_id = dataset_id, matrix = norm, metadata = metadata, is_counts = is_counts)
+  list(
+    dataset_id = id,
+    matrix = norm,
+    metadata = meta
+  )
 }
 
-normalized_datasets <- purrr::map(seq_len(nrow(datasets)), ~ normalize_dataset(datasets[.x, ]))
-normalized_datasets <- purrr::compact(normalized_datasets)
+normalized_datasets <- map(
+  seq_len(nrow(datasets)),
+  ~ normalize_dataset(datasets[.x, ])
+)
 
-saveRDS(normalized_datasets, "data/processed/normalized_datasets.rds")
-message("QC and normalization complete.")
+saveRDS(
+  normalized_datasets,
+  "data/processed/normalized_datasets.rds"
+)
+
+message("Normalization completed")
