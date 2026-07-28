@@ -6,7 +6,7 @@ suppressPackageStartupMessages({
 
 source("R/00_setup.R")
 
-sc_dir <- "data/raw/Gao_scRNA"
+sc_dir <- "data/raw/RNA/Gao_scRNA"
 
 out_expr <- "data/processed/Gao_pseudobulk_counts.tsv"
 out_meta <- "data/processed/Gao_pseudobulk_metadata.tsv"

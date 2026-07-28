@@ -2,10 +2,10 @@ suppressPackageStartupMessages({
   library(tidyverse)
   library(metap)
 })
-source("R/00_setup.R")
+source("R/utils.R")
 
 de_results <- readRDS(
-  "data/processed/de_results.rds"
+  "data/processed/transcriptomics/de_results.rds"
 )
 
 de <- bind_rows(de_results)
@@ -30,7 +30,7 @@ meta <- de %>%
     fisher_p = ifelse(
       n() > 1,
       sumlog(pvalue)$p,
-      dplyr::first(pvalue)
+      first(pvalue)
     ),
     consistency = abs(
       sum(aging_effect > 0) -
@@ -53,12 +53,12 @@ meta <- de %>%
 
 write_table(
   meta,
-  "results/meta_analysis/telomere_meta.tsv"
+  "results/transcriptomics/meta_analysis/telomere_meta.tsv"
 )
 
 saveRDS(
   meta,
-  "data/processed/meta_results.rds"
+  "data/processed/transcriptomics/meta_results.rds"
 )
 
 message("Meta-analysis completed")

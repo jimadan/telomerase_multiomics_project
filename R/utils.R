@@ -77,3 +77,21 @@ run_limma <- function(mat, meta, test, ref) {
   ) %>%
     rownames_to_column("gene_id")
 }
+
+load_config <- function(path, required_cols = NULL) {
+  x <- read_tsv_safely(path)
+
+  if (!is.null(required_cols)) {
+    miss <- setdiff(required_cols, names(x))
+
+    if (length(miss) > 0) {
+      stop(
+        basename(path),
+        " missing: ",
+        paste(miss, collapse = ", ")
+      )
+    }
+  }
+
+  x
+}

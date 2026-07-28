@@ -1,0 +1,3 @@
+sample_id	age_months	condition	dataset_id	tissue	genotype
+GSM200001	12	WT	GSE117845	liver	WT
+GSM200002	12	Terc_KO	GSE117845	liver	Terc_minus

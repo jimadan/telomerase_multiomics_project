@@ -1,0 +1,2 @@
+probe_id	chr	start	end	gene	region
+chr1:12345	chr1	12345	12345	GeneA	promoter

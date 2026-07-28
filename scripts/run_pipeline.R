@@ -7,15 +7,24 @@ find_project_root <- function() {
 
   candidates <- unique(c(
     if (nzchar(runner_file)) {
-      dirname(dirname(normalizePath(runner_file, mustWork = FALSE)))
+      dirname(dirname(normalizePath(
+        runner_file,
+        mustWork = FALSE
+      )))
     },
     getwd(),
-    file.path(getwd(), "telomerase_multiomics_project")
+    file.path(
+      getwd(),
+      "telomerase-aging-multiomics"
+    )
   ))
 
   for (candidate in candidates) {
-    if (file.exists(file.path(candidate, "R", "00_setup.R")) &&
-      file.exists(file.path(candidate, "config", "datasets.tsv"))) {
+    if (
+      file.exists(file.path(candidate, "R", "00_setup.R")) &&
+        file.exists(file.path(candidate, "config", "transcriptomics.tsv")) &&
+        file.exists(file.path(candidate, "config", "epigenomics.tsv"))
+    ) {
       return(
         normalizePath(
           candidate,
@@ -32,25 +41,64 @@ find_project_root <- function() {
   )
 }
 
+
 setwd(find_project_root())
 
 
 pipeline_steps <- c(
-  "R/01_qc_normalization.R",
-  "R/02_differential_expression.R",
-  "R/03_enrichment.R",
-  "R/04_meta_analysis.R",
-  "R/05_telomere_signature.R",
-  "R/06_external_signatures.R",
-  "R/07_telomere_aging_index.R",
-  "R/08_visualization.R"
+  # ==========================
+  # Transcriptomics
+  # ==========================
+
+  "R/transcriptomics/01_qc_normalization.R",
+  "R/transcriptomics/02_differential_expression.R",
+  "R/transcriptomics/03_enrichment.R",
+  "R/transcriptomics/04_meta_analysis.R",
+  "R/transcriptomics/05_telomere_signature.R",
+  "R/transcriptomics/06_external_signatures.R",
+  "R/transcriptomics/07_telomere_aging_index.R",
+  "R/transcriptomics/08_visualization.R",
+
+
+  # ==========================
+  # Epigenomics
+  # ==========================
+
+  "R/epigenomics/01_epigenomic_qc.R",
+  "R/epigenomics/02_differential_methylation.R",
+  "R/epigenomics/03_regulatory_enrichment.R",
+  "R/epigenomics/04_epigenetic_age.R",
+  "R/epigenomics/05_epigenomic_visualization.R",
+
+
+  # ==========================
+  # Multiomics integration
+  # ==========================
+
+  "R/integration/01_integrate_signatures.R",
+  "R/integration/02_multiomics_visualization.R"
 )
 
 
 for (step in pipeline_steps) {
-  message("\n>>> Running ", step)
+  if (!file.exists(step)) {
+    warning(
+      "Skipping missing step: ",
+      step
+    )
+    next
+  }
+
+
+  message(
+    "\n>>> Running ",
+    step
+  )
 
   source(step)
 }
 
-message("\nPipeline finished.")
+
+message(
+  "\nMultiomics pipeline finished."
+)

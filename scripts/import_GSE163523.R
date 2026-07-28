@@ -46,7 +46,7 @@ expr <- expr %>%
 
 write_tsv(
     expr,
-    "data/raw/GSE163523_expression.tsv"
+    "data/raw/RNA/GSE163523_expression.tsv"
 )
 
 message(

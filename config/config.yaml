@@ -1,0 +1,20 @@
+project: telomerase-aging-multiomics
+
+paths:
+  data: data
+  results: results
+  scripts: R
+
+transcriptomics:
+  config: config/transcriptomics.tsv
+  contrasts: config/transcriptomics_contrasts.tsv
+
+epigenomics:
+  config: config/epigenomics.tsv
+  samples: config/epigenomics_samples.tsv
+  contrasts: config/epigenomics_contrasts.tsv
+
+gene_sets:
+  config: config/gene_sets.tsv
+
+threads: 4

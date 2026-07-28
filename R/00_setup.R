@@ -9,30 +9,22 @@ suppressPackageStartupMessages({
 
 source("R/utils.R")
 
-load_config <- function(path, required_cols = NULL) {
-  x <- read_tsv_safely(path)
-  if (!is.null(required_cols)) {
-    miss <- setdiff(required_cols, colnames(x))
-    if (length(miss) > 0) {
-      stop(basename(path), " missing: ", paste(miss, collapse = ", "))
-    }
-  }
-  x
-}
-
-datasets <- load_config(
-  "config/datasets.tsv",
+transcriptomics <- load_config(
+  "config/transcriptomics.tsv",
   c("dataset_id", "expression_file", "metadata_file", "assay_type")
 )
 
-contrasts <- load_config(
-  "config/contrasts.tsv",
-  c(
-    "contrast_id",
-    "dataset_id",
-    "test_condition",
-    "reference_condition"
-  )
+transcriptomics_contrasts <- load_config(
+  "config/transcriptomics_contrasts.tsv",
+  c("contrast_id", "dataset_id", "test_condition", "reference_condition")
+)
+
+epigenomics <- load_config(
+  "config/epigenomics.tsv"
+)
+
+epigenomics_contrasts <- load_config(
+  "config/epigenomics_contrasts.tsv"
 )
 
 gene_sets_config <- load_config(
@@ -41,15 +33,21 @@ gene_sets_config <- load_config(
 )
 
 dirs <- c(
+  "data/raw",
   "data/processed",
-  "results/qc",
-  "results/differential_expression",
-  "results/enrichment",
-  "results/meta_analysis",
-  "results/signature",
-  "results/tai",
-  "results/figures",
-  "results/tables"
+  "data/processed/transcriptomics",
+  "data/processed/epigenomics",
+  "results/transcriptomics/qc",
+  "results/transcriptomics/differential_expression",
+  "results/transcriptomics/enrichment",
+  "results/transcriptomics/meta_analysis",
+  "results/transcriptomics/signature",
+  "results/epigenomics/qc",
+  "results/epigenomics/DMP",
+  "results/epigenomics/DMR",
+  "results/epigenomics/epigenetic_age",
+  "results/integration",
+  "results/multiomics"
 )
 
 walk(dirs, ~ dir.create(.x, recursive = TRUE, showWarnings = FALSE))

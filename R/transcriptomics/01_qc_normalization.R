@@ -4,7 +4,12 @@ suppressPackageStartupMessages({
   library(limma)
   library(ggrepel)
 })
-source("R/00_setup.R")
+source("R/utils.R")
+
+datasets <- load_config(
+  "config/transcriptomics.tsv",
+  c("dataset_id", "expression_file", "metadata_file", "assay_type")
+)
 
 normalize_dataset <- function(row) {
   id <- row$dataset_id
@@ -12,22 +17,40 @@ normalize_dataset <- function(row) {
 
   expr <- read_expression_matrix(row$expression_file)
   meta <- read_tsv_safely(row$metadata_file)
+
   meta$sample_id <- as.character(meta$sample_id)
 
   samples <- intersect(colnames(expr), meta$sample_id)
-  if (length(samples) == 0) stop(id, ": no samples")
+
+  if (length(samples) == 0) {
+    stop(id, ": no matching samples")
+  }
 
   expr <- expr[, samples, drop = FALSE]
   meta <- meta[match(samples, meta$sample_id), , drop = FALSE]
-  meta <- meta %>% mutate(across(where(is.character), as.factor))
+
+  meta <- meta %>%
+    mutate(across(where(is.character), as.factor))
 
   if (detect_count_matrix(expr)) {
-    dds <- DESeqDataSetFromMatrix(round(expr), meta, design = ~condition)
+    dds <- DESeqDataSetFromMatrix(
+      round(expr),
+      meta,
+      design = ~condition
+    )
+
     dds <- dds[rowSums(counts(dds)) >= 10, ]
-    norm <- assay(vst(dds, blind = TRUE))
+
+    norm <- assay(
+      vst(dds, blind = TRUE)
+    )
   } else {
     norm <- expr
-    if (max(norm, na.rm = TRUE) > 50) norm <- log2(norm + 1)
+
+    if (max(norm, na.rm = TRUE) > 50) {
+      norm <- log2(norm + 1)
+    }
+
     norm <- normalizeBetweenArrays(norm)
   }
 
@@ -41,7 +64,14 @@ normalize_dataset <- function(row) {
   ) %>%
     left_join(meta, by = "sample_id")
 
-  write_table(qc, paste0("results/qc/", id, "_QC.tsv"))
+  write_table(
+    qc,
+    paste0(
+      "results/transcriptomics/qc/",
+      id,
+      "_QC.tsv"
+    )
+  )
 
   pca <- prcomp(t(norm), scale. = TRUE)
 
@@ -60,7 +90,11 @@ normalize_dataset <- function(row) {
     theme_bw()
 
   ggsave(
-    paste0("results/qc/", id, "_PCA.png"),
+    paste0(
+      "results/transcriptomics/qc/",
+      id,
+      "_PCA.png"
+    ),
     p,
     width = 7,
     height = 5,
@@ -81,7 +115,7 @@ normalized_datasets <- map(
 
 saveRDS(
   normalized_datasets,
-  "data/processed/normalized_datasets.rds"
+  "data/processed/transcriptomics/normalized_datasets.rds"
 )
 
-message("Normalization completed")
+message("Transcriptomics normalization completed")

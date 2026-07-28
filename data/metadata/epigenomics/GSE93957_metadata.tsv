@@ -1,0 +1,5 @@
+sample_id	age_months	group	dataset_id	tissue	sex
+GSM100001	3	young	GSE93957	liver	M
+GSM100002	6	young	GSE93957	liver	F
+GSM100003	18	old	GSE93957	liver	M
+GSM100004	24	old	GSE93957	liver	F

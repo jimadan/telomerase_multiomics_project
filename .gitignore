@@ -1,8 +1,69 @@
+```gitignore
+# -----------------------------
+# Generated data
+# -----------------------------
 data/raw/*
 data/processed/*
 results/*
-*.RData
-*.Rhistory
-*.html
+
+# Keep placeholders and documentation
 !data/raw/README.md
 !results/.gitkeep
+
+# -----------------------------
+# Snakemake
+# -----------------------------
+.snakemake/
+snakemake.log
+
+# -----------------------------
+# R session files
+# -----------------------------
+.RData
+.Rhistory
+.Rproj.user/
+.Ruserdata
+
+# -----------------------------
+# R temporary files
+# -----------------------------
+*.RData
+*.Rhistory
+*.Rproj.user
+*.Ruserdata
+*.RDS
+*.rds
+
+# -----------------------------
+# Reports and notebooks
+# -----------------------------
+*.html
+*.nb.html
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+
+# -----------------------------
+# Logs
+# -----------------------------
+*.log
+
+# -----------------------------
+# OS files
+# -----------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -----------------------------
+# IDEs
+# -----------------------------
+.vscode/
+.idea/
+
+# -----------------------------
+# Python cache
+# -----------------------------
+__pycache__/
+*.py[cod]
+```

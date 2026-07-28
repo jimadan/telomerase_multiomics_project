@@ -1,0 +1,5 @@
+contrast_id	dataset_id	test_condition	reference_condition	model_type	description	tissue
+GSE93957_Cortex_41wk_vs_1wk	GSE93957	41wk	1wk	limma	Age-associated differential methylation in cortex	Cortex
+GSE93957_Heart_41wk_vs_1wk	GSE93957	41wk	1wk	limma	Age-associated differential methylation in heart	Heart
+GSE93957_Liver_41wk_vs_1wk	GSE93957	41wk	1wk	limma	Age-associated differential methylation in liver	Liver
+GSE93957_Lung_41wk_vs_1wk	GSE93957	41wk	1wk	limma	Age-associated differential methylation in lung	    Lung
