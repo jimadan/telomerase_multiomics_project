@@ -1,69 +1,64 @@
-```gitignore
-# -----------------------------
-# Generated data
-# -----------------------------
-data/raw/*
-data/processed/*
-results/*
+# Local source data and generated analysis artifacts
+/data/raw/**
+!/data/raw/README.md
+/data/processed/**
+/results/**
+!/results/.gitkeep
+/data/.initialized
 
-# Keep placeholders and documentation
-!data/raw/README.md
-!results/.gitkeep
+# Snakemake state and logs
+/.snakemake/
+/.snakemake_metadata/
+/snakemake.log
 
-# -----------------------------
-# Snakemake
-# -----------------------------
-.snakemake/
-snakemake.log
-
-# -----------------------------
-# R session files
-# -----------------------------
+# R and RStudio local state
 .RData
 .Rhistory
-.Rproj.user/
 .Ruserdata
+.Rproj.user/
+.Renviron
 
-# -----------------------------
-# R temporary files
-# -----------------------------
-*.RData
-*.Rhistory
-*.Rproj.user
-*.Ruserdata
-*.RDS
-*.rds
+# R package libraries and build artifacts (renv.lock remains versioned)
+renv/library/
+renv/staging/
+renv/cache/
+*.Rcheck/
+*.tar.gz
 
-# -----------------------------
-# Reports and notebooks
-# -----------------------------
-*.html
-*.nb.html
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
 
-# Jupyter checkpoints
+# Jupyter and rendered reports
 .ipynb_checkpoints/
+*.nb.html
+*.html
+.quarto/
+_site/
 
-# -----------------------------
-# Logs
-# -----------------------------
+# Logs, temporary files, and editor swap files
 *.log
+*.tmp
+*.temp
+*.bak
+*.swp
+*.swo
+*~
 
-# -----------------------------
-# OS files
-# -----------------------------
+# Credentials and machine-specific environment files
+.env
+.env.*
+!.env.example
+
+# Operating systems
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# -----------------------------
-# IDEs
-# -----------------------------
+# IDE settings
 .vscode/
 .idea/
-
-# -----------------------------
-# Python cache
-# -----------------------------
-__pycache__/
-*.py[cod]
-```

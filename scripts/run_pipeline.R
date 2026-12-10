@@ -15,7 +15,7 @@ find_project_root <- function() {
     getwd(),
     file.path(
       getwd(),
-      "telomerase-aging-multiomics"
+      "telomerase_multiomics_project"
     )
   ))
 
@@ -46,6 +46,7 @@ setwd(find_project_root())
 
 
 pipeline_steps <- c(
+  "R/00_setup.R",
   # ==========================
   # Transcriptomics
   # ==========================
@@ -72,11 +73,11 @@ pipeline_steps <- c(
 
 
   # ==========================
-  # Multiomics integration
+  # Exploratory cross-study comparison of unpaired transcriptomic and methylation cohorts
   # ==========================
 
-  "R/integration/01_integrate_signatures.R",
-  "R/integration/02_multiomics_visualization.R"
+  "R/integration/01_exploratory_cross_study_overlap.R",
+  "R/integration/02_exploratory_cross_study_overlap_visualization.R"
 )
 
 
@@ -100,5 +101,5 @@ for (step in pipeline_steps) {
 
 
 message(
-  "\nMultiomics pipeline finished."
+  "\nCross-study analysis pipeline finished."
 )

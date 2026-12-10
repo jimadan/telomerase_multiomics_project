@@ -1,2 +1,2 @@
 dataset_id	accession	group	assay_type	data_type	species	file	platform	notes
-GSE93957	GSE93957	mouse_aging	methylation	WGBS	Mus musculus	data/raw/epigenomics/methylation/GSE93957_RAW/GSE93957_beta_matrix.tsv.gz	GPL17021	Mouse epigenetic aging clock; Bismark coverage files
+GSE93957	GSE93957	mouse_aging	methylation	WGBS	Mus musculus	data/raw/epigenomics/methylation/GSE93957_RAW/GSE93957_beta_matrix.tsv.gz	GPL17021	mm10 beta matrix; configured DMP contrasts are 41wk vs 1wk by tissue; variable-CpG score is exploratory, not a validated clock

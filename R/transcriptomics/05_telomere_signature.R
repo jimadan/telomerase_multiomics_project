@@ -1,59 +1,22 @@
-suppressPackageStartupMessages({
-  library(tidyverse)
-})
-
+suppressPackageStartupMessages(library(tidyverse))
 source("R/utils.R")
 
-meta <- readRDS(
-  "data/processed/transcriptomics/meta_results.rds"
-)
-
+meta <- readRDS("data/processed/transcriptomics/meta_results.rds")
 signature <- meta %>%
-  dplyr::filter(
-    meta_padj < 0.05,
-    n_studies >= 1
-  ) %>%
-  dplyr::arrange(
-    dplyr::desc(abs(mean_effect))
-  )
+  filter(n_studies >= 2, is.finite(mean_effect), direction_consistency >= 0.75) %>%
+  arrange(desc(abs(mean_effect)))
 
-aging <- signature %>%
-  dplyr::filter(
-    direction == "aging"
-  ) %>%
-  dplyr::slice_head(
-    n = 50
-  ) %>%
-  dplyr::mutate(
-    class = "aging"
-  )
+aging_up <- signature %>%
+  filter(direction == "aging_axis_up") %>%
+  slice_head(n = 50) %>%
+  mutate(class = "aging_axis_up")
 
-rejuvenation <- signature %>%
-  dplyr::filter(
-    direction == "rejuvenation"
-  ) %>%
-  dplyr::slice_head(
-    n = 50
-  ) %>%
-  dplyr::mutate(
-    class = "rejuvenation"
-  )
+aging_down <- signature %>%
+  filter(direction == "aging_axis_down") %>%
+  slice_head(n = 50) %>%
+  mutate(class = "aging_axis_down")
 
-signature <- dplyr::bind_rows(
-  aging,
-  rejuvenation
-)
-
-write_table(
-  signature,
-  "results/transcriptomics/signature/telomere_signature.tsv"
-)
-
-saveRDS(
-  signature,
-  "data/processed/transcriptomics/telomere_signature.rds"
-)
-
-message(
-  "Telomere signature completed"
-)
+signature <- bind_rows(aging_up, aging_down)
+write_table(signature, "results/transcriptomics/signature/telomere_signature.tsv")
+saveRDS(signature, "data/processed/transcriptomics/telomere_signature.rds")
+message("Exploratory cross-study candidate signature completed")

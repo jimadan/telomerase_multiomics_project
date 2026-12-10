@@ -38,25 +38,7 @@ for (obj in datasets_norm) {
         obj$dataset_id
     )
 
-    mat <- obj$matrix
-
-    genes <- rownames(mat)
-
-    if (any(grepl("^ENSMUSG", genes))) {
-        symbols <- mapIds(
-            org.Mm.eg.db,
-            keys = genes,
-            keytype = "ENSEMBL",
-            column = "SYMBOL",
-            multiVals = "first"
-        )
-
-        rownames(mat) <- ifelse(
-            is.na(symbols),
-            genes,
-            symbols
-        )
-    }
+    mat <- standardize_mouse_gene_ids(obj$matrix, counts = FALSE)
 
     z <- zscore_rows(mat)
 

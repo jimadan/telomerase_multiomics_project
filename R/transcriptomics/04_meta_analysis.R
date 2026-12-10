@@ -1,64 +1,42 @@
-suppressPackageStartupMessages({
-  library(tidyverse)
-  library(metap)
-})
+suppressPackageStartupMessages(library(tidyverse))
 source("R/utils.R")
 
-de_results <- readRDS(
-  "data/processed/transcriptomics/de_results.rds"
-)
+de <- readRDS("data/processed/transcriptomics/de_results.rds") %>% bind_rows()
+dataset_config <- read_tsv_safely("config/transcriptomics.tsv") %>%
+  select(dataset_id, expected_signature)
 
-de <- bind_rows(de_results)
-
-de <- de %>%
-  mutate(
-    aging_effect = case_when(
-      str_detect(
-        contrast_id,
-        regex("high|active|TERT", ignore_case = TRUE)
-      ) ~ -log2FoldChange,
-      TRUE ~ log2FoldChange
-    )
-  )
-
-meta <- de %>%
+# Only datasets with a prespecified aging or rejuvenation direction contribute
+# to this exploratory consensus. Context-dependent perturbations remain in the
+# per-contrast DE results and are not forced onto an aging axis.
+consensus <- de %>%
+  left_join(dataset_config, by = "dataset_id") %>%
+  filter(expected_signature %in% c("natural_aging", "rejuvenation")) %>%
+  mutate(aging_axis_effect = if_else(
+    expected_signature == "rejuvenation",
+    -log2FoldChange,
+    log2FoldChange
+  )) %>%
+  group_by(dataset_id, gene_id) %>%
+  summarise(aging_axis_effect = mean(aging_axis_effect, na.rm = TRUE), .groups = "drop") %>%
   group_by(gene_id) %>%
   summarise(
     n_studies = n_distinct(dataset_id),
-    mean_effect = mean(aging_effect, na.rm = TRUE),
-    median_effect = median(aging_effect, na.rm = TRUE),
-    fisher_p = ifelse(
-      n() > 1,
-      sumlog(pvalue)$p,
-      first(pvalue)
-    ),
-    consistency = abs(
-      sum(aging_effect > 0) -
-        sum(aging_effect < 0)
-    ) / n(),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    meta_padj = p.adjust(
-      fisher_p,
-      method = "BH"
+    mean_effect = mean(aging_axis_effect, na.rm = TRUE),
+    median_effect = median(aging_axis_effect, na.rm = TRUE),
+    direction_consistency = max(
+      mean(aging_axis_effect > 0),
+      mean(aging_axis_effect < 0)
     ),
     direction = case_when(
-      mean_effect > 0 ~ "aging",
-      mean_effect < 0 ~ "rejuvenation",
+      mean_effect > 0 ~ "aging_axis_up",
+      mean_effect < 0 ~ "aging_axis_down",
       TRUE ~ "neutral"
-    )
+    ),
+    .groups = "drop"
   ) %>%
-  arrange(meta_padj)
+  arrange(desc(n_studies), desc(direction_consistency), desc(abs(mean_effect)))
 
-write_table(
-  meta,
-  "results/transcriptomics/meta_analysis/telomere_meta.tsv"
-)
-
-saveRDS(
-  meta,
-  "data/processed/transcriptomics/meta_results.rds"
-)
-
-message("Meta-analysis completed")
+dir.create("results/transcriptomics/meta_analysis", recursive = TRUE, showWarnings = FALSE)
+write_table(consensus, "results/transcriptomics/meta_analysis/telomere_meta.tsv")
+saveRDS(consensus, "data/processed/transcriptomics/meta_results.rds")
+message("Exploratory cross-study directional summary completed; no pooled meta-analysis p-values were calculated")

@@ -19,55 +19,35 @@ tai <- readRDS(
 )
 
 plot_score <- function(df, score, y, out) {
-    p <- df %>%
-        dplyr::filter(
-            is.finite(.data[[score]])
-        ) %>%
-        ggplot(
-            aes(
-                condition,
-                .data[[score]],
-                colour = condition
-            )
-        ) +
-        geom_boxplot(
-            alpha = .25
-        ) +
-        geom_jitter(
-            width = .15,
-            size = 2
-        ) +
-        facet_wrap(
-            ~dataset_id,
-            scales = "free"
-        ) +
-        scale_colour_viridis_d() +
-        labs(
-            x = NULL,
-            y = y
-        )
+    # Define a readable summary for small groups while retaining every sample value.
+    required <- c("sample_id", "dataset_id", "condition", score)
+    missing <- setdiff(required, names(df))
+    if (length(missing) > 0) {
+        stop("Cannot plot ", score, "; missing columns: ", paste(missing, collapse = ", "))
+    }
 
-    ggsave(
-        out,
-        p,
-        width = 10,
-        height = 5,
-        dpi = 300
-    )
+    p <- df %>%
+        dplyr::filter(is.finite(.data[[score]])) %>%
+        ggplot(aes(condition, .data[[score]], colour = condition)) +
+        geom_boxplot(alpha = .2, outlier.shape = NA, width = .55) +
+        geom_jitter(width = .12, height = 0, size = 2.4, alpha = .85) +
+        facet_wrap(~dataset_id, scales = "free_x", ncol = 1) +
+        scale_x_discrete(labels = function(x) stringr::str_wrap(x, width = 14)) +
+        scale_colour_viridis_d() +
+        labs(x = NULL, y = y,
+            subtitle = "Exploratory score; compare conditions within each dataset, not score magnitudes across studies.") +
+        theme_bw(base_size = 12) +
+        theme(legend.position = "none", strip.text = element_text(face = "bold"))
+
+    ggsave(out, p, width = 10,
+        height = max(7, 2.8 * dplyr::n_distinct(df$dataset_id)), dpi = 300)
 }
 
 plot_score(
     tai,
     "TAI_core",
-    "Telomere Aging Index",
+    "Exploratory aging-axis expression score",
     "results/transcriptomics/figures/TAI_core.png"
-)
-
-plot_score(
-    tai,
-    "TAI_extended",
-    "Extended Telomere Aging Index",
-    "results/transcriptomics/figures/TAI_extended.png"
 )
 
 if (file.exists(

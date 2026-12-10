@@ -1,399 +1,76 @@
-# Telomerase Multi-Omics Integration Project
+﻿# Telomerase, aging, and omics in mouse datasets
 
-**Working title**
+This project explores how telomerase perturbation and aging relate to gene expression and DNA methylation in mouse datasets. The sections below introduce the scientific question, study data, analysis workflow, and limits of the current conclusions.
 
-**Multi-omics integration of transcriptomic and epigenomic telomerase perturbation models reveals conserved signatures of aging, metabolic regulation and epigenetic remodeling**
+## Project question
 
----
+Do transcriptomic patterns observed in TERT perturbation and aging studies overlap with age-associated DNA methylation patterns?
 
-## Overview
+The project analyzes each study within its own design, then presents gene-level overlap across separate studies as a hypothesis-generating comparison. The RNA and methylation datasets are not matched at the sample or cohort level. Their overlap has not been evaluated with a formal enrichment test or independently validated, so the current analyses do **not** establish a confirmed shared biological signature, coordinated regulation, or causality.
 
-This project is a fully reproducible **Snakemake + R** workflow for integrating transcriptomic and epigenomic datasets that investigate telomerase activation, telomerase deficiency and aging-related phenotypes.
+## Datasets
 
-The pipeline supports multiple independent studies and performs standardized preprocessing, differential analysis, meta-analysis, functional enrichment, epigenomic characterization and multi-omics integration.
+| Assay | GEO study | Biological context | Configured comparison |
+|---|---|---|---|
+| Bulk RNA-seq | [GSE104415](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE104415) | Mouse hepatocytes | TERT-high vs TERT-low |
+| Bulk RNA-seq | [GSE163523](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE163523) | Inducible TERT activation in cortical and hippocampal neurons | TAM vs CTL, by region |
+| Bulk RNA-seq | [GSE241725](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE241725) | TERT perturbation in DSS-treated mouse colon | KO vs WT, DSS-treated samples |
+| scRNA-seq pseudobulk | [GSE172410](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE172410) | Mouse skeletal muscle, 6-month and 24-month groups | Old vs Young |
+| Whole-genome bisulfite sequencing | [GSE93957](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE93957) | Mouse cortex, heart, liver, and lung across age groups | 41-week vs 1-week, by tissue |
 
-New datasets can be incorporated simply by adding the corresponding metadata and updating the configuration tables, without modifying the analysis code.
+Dataset paths, sample annotations, and contrasts are configured under [`config/`](config/). The GSE172410 pseudobulk uses a mixed mononuclear-cell label (`Mononuclear_mixed`), not resolved cell types. Sample independence should be checked against the original GEO and study metadata. See the [source data audit](docs/source_data_audit.md).
 
----
+## Analysis workflow
 
-# Biological Design
+The Snakemake workflow and R scripts perform:
 
-## Transcriptomic datasets
+- Per-study expression QC, normalization, PCA, and differential expression
+- Gene-set enrichment and an exploratory directional summary across selected transcriptomic studies
+- Methylation QC/PCA and tissue-specific differential methylation
+- CpG-to-gene annotation and an exploratory transcriptome–methylation candidate overlap
+- Exploratory expression and methylation score visualizations
 
-The workflow integrates multiple transcriptomic studies representing different biological contexts of telomerase perturbation.
+The cross-study overlap is summarized in `results/integration/exploratory_cross_study_gene_overlap.tsv` and visualized in `results/integration/figures/exploratory_cross_study_gene_overlap.png` after running the workflow. The TAI score is an exploratory expression score, not a validated biomarker. The methylation score is a variable-CpG summary, not a validated epigenetic clock.
 
-### Telomerase activation / rejuvenation models
+## Running the project
 
-* **GSE104415**
-* **GSE163523**
-
-Expected biological signature:
-
-* enhanced telomerase activity
-* reduced aging-associated expression
-* metabolic remodeling
-* neuroprotective pathways
-
-### Telomerase loss-of-function / aging models
-
-* **GSE241725**
-* Gao endothelial TERT knockout pseudobulk scRNA-seq
-
-Expected biological signature:
-
-* senescence
-* inflammatory activation
-* impaired mitochondrial function
-* aging-associated transcriptional programs
-
----
-
-## Epigenomic datasets
-
-Current implementation includes whole-genome DNA methylation analysis.
-
-### DNA methylation
-
-* **GSE93957**
-
-The workflow performs:
-
-* methylation quality control
-* normalization
-* differential methylation analysis
-* promoter annotation
-* regulatory enrichment
-* epigenetic age estimation
-
----
-
-## Functional gene sets
-
-Gene sets may originate from:
-
-* MSigDB collections
-* custom GMT files
-* TERT target genes
-* senescence signatures
-* inflammatory pathways
-* mitochondrial pathways
-* metabolic pathways
-* p53 signaling
-* mTOR signaling
-* additional user-defined collections
-
-Configuration is handled through:
-
-```
-config/gene_sets.tsv
-```
-
----
-
-# Pipeline Modules
-
-## Transcriptomics
-
-1. Quality control
-2. Expression normalization
-3. Differential expression analysis
-4. Functional enrichment (FGSEA)
-5. Cross-study meta-analysis
-6. Conserved telomerase signature generation
-7. TERT target scoring
-8. Telomere Aging Index (TAI)
-9. Visualization
-
----
-
-## Epigenomics
-
-1. Methylation quality control
-2. Beta-value normalization
-3. Differentially methylated probe (DMP) analysis
-4. CpG annotation
-5. Promoter enrichment
-6. Epigenetic age estimation
-7. Visualization
-
----
-
-## Multi-omics Integration
-
-The integration module combines transcriptomic and epigenomic results to identify genes showing coordinated transcriptional and epigenetic regulation.
-
-Current outputs include:
-
-* integrated telomerase signature
-* transcriptome–epigenome overlap
-* integrated visualizations
-
----
-
-# Main Outputs
-
-## Transcriptomics
-
-* sample QC
-* PCA plots
-* normalized expression matrices
-* differential expression tables
-* pathway enrichment
-* meta-analysis
-* conserved telomerase signature
-* TERT target score
-* Telomere Aging Index (TAI)
-
----
-
-## Epigenomics
-
-* methylation QC
-* PCA
-* differential methylation
-* annotated DMP tables
-* promoter enrichment
-* epigenetic age estimates
-* methylation visualizations
-
----
-
-## Integration
-
-* integrated transcriptomic–epigenomic signature
-* overlap tables
-* multi-omics figures
-
----
-
-# Project Structure
-
-```text
-telomerase_multiomics_project/
-
-├── config/
-│   ├── transcriptomics.tsv
-│   ├── transcriptomics_contrasts.tsv
-│   ├── epigenomics.tsv
-│   ├── epigenomics_contrasts.tsv
-│   ├── epigenomics_samples.tsv
-│   └── gene_sets.tsv
-│
-├── data/
-│   ├── raw/
-│   ├── metadata/
-│   ├── processed/
-│   │   ├── transcriptomics/
-│   │   ├── epigenomics/
-│   │   └── integrated/
-│   └── gene_sets/
-│
-├── R/
-│   ├── utils.R
-│   ├── 00_setup.R
-│   ├── transcriptomics/
-│   ├── epigenomics/
-│   └── integration/
-│
-├── results/
-│   ├── transcriptomics/
-│   ├── epigenomics/
-│   ├── integration/
-│   └── multiomics/
-│
-├── scripts/
-│   ├── run_pipeline.R
-│   ├── 00_wgbs_import.R
-│   ├── 00b_process_scRNA.R
-│   └── import_GSE163523.R
-│
-├── notebooks/
-│
-├── docs/
-│
-├── Snakefile
-│
-└── README.md
-```
-
----
-
-# Configuration
-
-## Transcriptomic datasets
-
-Each dataset requires one row in:
-
-```
-config/transcriptomics.tsv
-```
-
-and one or more contrasts in:
-
-```
-config/transcriptomics_contrasts.tsv
-```
-
----
-
-## Epigenomic datasets
-
-Each methylation dataset requires one row in:
-
-```
-config/epigenomics.tsv
-```
-
-plus sample metadata:
-
-```
-config/epigenomics_samples.tsv
-```
-
-and one or more contrasts:
-
-```
-config/epigenomics_contrasts.tsv
-```
-
----
-
-# Input Requirements
-
-## Transcriptomics
-
-Expression matrix
-
-* genes as rows
-* samples as columns
-
-Metadata must contain at least:
-
-* sample_id
-* dataset_id
-* condition
-
-Optional columns include:
-
-* batch
-* tissue
-* age
-* sex
-* platform
-* species
-* treatment
-* genotype
-
----
-
-## Epigenomics
-
-Supported inputs include:
-
-* beta-value matrices
-* array methylation matrices
-* whole-genome bisulfite sequencing-derived beta matrices
-
-Sample metadata should include:
-
-* sample_id
-* dataset_id
-* condition
-
----
-
-# Main Software
-
-## CRAN
-
-* tidyverse
-* data.table
-* matrixStats
-* ggplot2
-* pheatmap
-* ggrepel
-* viridis
-
-## Bioconductor
-
-* limma
-* DESeq2
-* fgsea
-* msigdbr
-* AnnotationDbi
-* org.Mm.eg.db
-
-Additional packages may be required depending on the selected datasets.
-
----
-
-# Running the Pipeline
-
-Execute the complete workflow using Snakemake:
+Run commands from the repository root. You need R with the packages used by the scripts and Snakemake available in your environment. The workflow uses `Rscript` from `PATH` by default; set the `RSCRIPT` environment variable if you need to choose a specific R installation.
 
 ```bash
-snakemake --cores <N>
+snakemake --cores 4
 ```
 
-or execute the R workflow directly:
+A sequential R entry point is also available:
 
 ```r
 source("scripts/run_pipeline.R")
 ```
 
----
+Raw study matrices are not distributed by this repository. Obtain the source data from GEO, place files at the paths specified in `config/`, and check the sample metadata before running. The workflow checks configured file paths and sample matching; review model assumptions and per-study QC before interpreting results. Package versions are not yet pinned in a lockfile.
 
-# Current Outputs
+## Repository guide
 
-The workflow generates:
+- [`Snakefile`](Snakefile): workflow rules and output targets
+- [`config/`](config/): datasets, sample metadata, contrasts, and gene sets
+- [`R/`](R/): analysis and visualization code
+- [`scripts/`](scripts/): data preparation and workflow entry points
+- [`notebooks/Exploratory_Cross_Study_Report.ipynb`](notebooks/Exploratory_Cross_Study_Report.ipynb): read-only viewer for generated outputs
+- [`docs/methods_template.md`](docs/methods_template.md): methods reporting template
+- [`docs/integration_status.md`](docs/integration_status.md): evidence limits and follow-up requirements
+- [`docs/dataset_requirements.md`](docs/dataset_requirements.md): requirements for adding datasets
 
-* quality-control reports
-* PCA plots
-* differential expression results
-* differential methylation results
-* pathway enrichment
-* meta-analysis
-* telomerase gene signatures
-* Telomere Aging Index scores
-* TERT target scores
-* promoter enrichment
-* epigenetic age estimates
-* integrated transcriptomic–epigenomic signatures
-* publication-ready figures
+## Interpretation and limitations
 
----
+- These studies differ in tissue, intervention, age, assay, and sample processing. Interpret results within each study before comparing candidate genes.
+- GSE172410 mixed-cell pseudobulk can reflect both cell-composition changes and expression changes within cell types; resolved cell-type interpretation is not supported by the current annotation.
+- The configured GSE93957 differential contrasts use only 1-week and 41-week samples, despite additional ages in the study.
+- The cross-study gene overlap is unpaired, descriptive, not formally tested, and not independently validated.
+- PCA separation and exploratory scores are descriptive. Neither alone establishes a robust biological effect.
 
-# Reproducibility
+## AI assistance
 
-The project is designed to be reproducible through:
+AI tools assisted with code editing, documentation, and troubleshooting. The project authors remain responsible for reviewing the implementation, checking results, and interpreting the analyses. AI assistance is not independent scientific validation.
 
-* Snakemake workflow management
-* configuration-driven analyses
-* standardized input tables
-* deterministic R scripts
-* version-controlled outputs
+## Reuse
 
----
-
-# Future Extensions
-
-Planned developments include:
-
-* ATAC-seq integration
-* ChIP-seq integration
-* chromatin accessibility analyses
-* network analysis
-* cross-species orthology mapping
-* additional epigenetic clocks
-* single-cell multi-omics integration
-* automated report generation
-
----
-
-# Citation
-
-If you use this workflow in a publication, please cite the original datasets together with the software packages employed in the analysis.
-
----
-
-*Initial project template generated with AI-assisted coding tools and subsequently expanded into a modular transcriptomic–epigenomic multi-omics analysis framework.*
+Cite the original GEO studies when presenting or reusing their data, and report the input files, sample handling, contrasts, software versions, and model used. No software license is currently specified, so this repository does not grant reuse or redistribution rights.

@@ -1,153 +1,29 @@
-# Source Data Audit
+# Source data inventory and audit
 
-Checked local source folder:
+This inventory reflects the active project configuration and repository inputs. Dataset design and contrasts are defined in `config/transcriptomics.tsv`, `config/transcriptomics_contrasts.tsv`, `config/epigenomics.tsv`, and `config/epigenomics_contrasts.tsv`. Local files should be checked against the GEO series and sample records before publication.
 
-```text
-D:\Downloads\Telomerasa project
-```
+## Active transcriptomic studies
 
-## Useful Files
+| Study | Local input | Design and configured comparison | Audit note |
+|---|---|---|---|
+| GSE104415 | `data/raw/transcriptomics/GSE104415_expression.tsv` | TERT-high vs TERT-low mouse hepatocytes | Confirm matrix scale/count status and sample names against metadata. |
+| GSE163523 | `data/raw/transcriptomics/GSE163523/` plus configured expression matrix | TAM vs CTL in cortical and hippocampal neurons | Per-sample count files are present; confirm the merged matrix and gene identifiers align with metadata. |
+| GSE241725 | `data/raw/transcriptomics/GSE241725_expression.tsv` | KO vs WT in DSS-treated colon | The current matrix and metadata retain DSS-treated groups only; the configured contrast is KO_DSS vs WT_DSS. |
+| GSE172410 | `data/raw/transcriptomics/scRNA/GSE172410/` and `data/raw/transcriptomics/GSE172410_Aging_Muscle/` | Six-month Young vs 24-month Old skeletal muscle | Six GSM matrices are retained, with three assigned to each age. Pseudobulk is labeled `Mononuclear_mixed`; no resolved cell-type labels are available in the local annotation. Confirm animal-level replication in the GEO metadata before interpreting biological replication. |
 
-### GSE104415: hepatocytes with TERT-high vs TERT-low
+## Active methylation study
 
-Status: directly usable as bulk RNA-seq counts.
+| Study | Local input | Configured comparison | Audit note |
+|---|---|---|---|
+| GSE93957 | `data/raw/epigenomics/methylation/GSE93957_RAW/GSE93957_beta_matrix.tsv.gz` and per-sample coverage files | 41-week vs 1-week, separately in cortex, heart, liver, and lung | The metadata includes multiple ages, but the configured DMP contrasts use only 41wk and 1wk. Review the current PCA and QC outputs and verify beta-matrix sample mapping. |
 
-Useful files:
+## Metadata and replication
 
-- `Hepatocitos con TERT alto vs bajo (RNA-seq)\GSE104415_counts.csv\GSE104415_counts.csv`
-- `Hepatocitos con TERT alto vs bajo (RNA-seq)\GSE104415_series_matrix.txt\GSE104415_series_matrix.txt`
+Sample metadata are stored under `data/metadata/` and `config/epigenomics_samples.tsv`; the GSE172410 pseudobulk metadata is alongside its count matrix. Before inference, compare all sample IDs with the relevant matrix columns, verify exclusions, and consult GEO/sample-level source records for animal identity, pooling, and independence. A GEO GSM is a submitted sample identifier and should not by itself be taken as proof of an independent biological replicate.
 
-Count matrix columns:
+## Interpretation limits
 
-- `Tert_pos_1`
-- `Tert_pos_2`
-- `Tert_pos_3`
-- `Tert_neg_1`
-- `Tert_neg_2`
-- `Tert_neg_3`
-
-Recommended contrast:
-
-- `TERT_high` vs `TERT_low`
-
-Notes:
-
-- Mouse hepatocytes.
-- Series metadata confirms tert status as `TERT(High) cells` and `TERT(Low) cells`.
-- The count file has both numeric gene IDs and gene symbols; gene symbols are in the `ID` column.
-
-### GSE163523: neurons with TERT activation
-
-Status: useful, but needs preprocessing before the main bulk pipeline.
-
-Useful files:
-
-- `Neuronas con activación de TERT (aging brain)\GSE163523_RAW\*.htseqcount.gene.annotated.tsv.gz`
-- `Neuronas con activación de TERT (aging brain)\GSE163523_series_matrix.txt\GSE163523_series_matrix.txt`
-
-Raw files:
-
-- 16 per-sample HTSeq count files.
-- Columns include `gene_id`, `count`, `gene_name`, and annotation fields.
-
-Sample groups:
-
-- cortical neurons, control
-- cortical neurons, treated
-- hippocampal neurons, control
-- hippocampal neurons, treated
-
-Recommended contrasts:
-
-- cortical neurons: treated vs control
-- hippocampal neurons: treated vs control
-- optional combined model with tissue as covariate
-
-Notes:
-
-- Mouse.
-- Needs a merge step to build one gene-by-sample count matrix.
-- Use `gene_name` or Ensembl `gene_id` consistently.
-
-### GSE241725: colon TERT knockout / inflammation model
-
-Status: directly usable as bulk RNA-seq counts.
-
-Useful files:
-
-- `RNA-seq TERT knockout en tejido (colon)\GSE241725_raw_counts.tsv\GSE241725_raw_counts.tsv`
-- `RNA-seq TERT knockout en tejido (colon)\GSE241725_series_matrix.txt\GSE241725_series_matrix.txt`
-
-Count matrix columns:
-
-- `WT_UT_rep1`, `WT_UT_rep2`
-- `KO_UT_rep1`, `KO_UT_rep2`
-- `VAA_UT_rep1`, `VAA_UT_rep2`
-- `WT_DSS_rep1`, `WT_DSS_rep2`, `WT_DSS_rep3`
-- `VAA_DSS_rep1`, `VAA_DSS_rep2`, `VAA_DSS_rep3`
-- `KO_DSS_rep1`, `KO_DSS_rep2`, `KO_DSS_rep3`
-
-Recommended contrasts:
-
-- `KO_UT` vs `WT_UT`
-- `KO_DSS` vs `WT_DSS`
-- optional `VAA_UT` vs `WT_UT`
-- optional `VAA_DSS` vs `WT_DSS`
-
-Notes:
-
-- `GSM7734401` is one sample inside this series, not the best dataset-level identifier.
-- Use `GSE241725` as the dataset ID in the project.
-
-### GSE239687: endothelial TERT knockout, single-cell RNA-seq
-
-Status: useful, but not directly compatible with the current bulk RNA-seq pipeline.
-
-Useful files:
-
-- `TERT knockout endotelial (bulk + single-cell RNA-seq) (Important)\GSE239687_RAW\*_matrix.mtx.gz`
-- `TERT knockout endotelial (bulk + single-cell RNA-seq) (Important)\GSE239687_RAW\*_features.tsv.gz`
-- `TERT knockout endotelial (bulk + single-cell RNA-seq) (Important)\GSE239687_RAW\*_barcodes.tsv.gz`
-
-Detected 10x-style samples:
-
-- `GSM7670006_GaoWTSC1`
-- `GSM7670007_GaoWTIP2`
-- `GSM7670008_GaoKOSC3`
-- `GSM7670009_GaoKOIP4`
-
-Notes:
-
-- Matrix Market files are Cell Ranger output.
-- Best handled with a Seurat or Scanpy branch.
-- For integration with the bulk project, summarize cell-type-level pseudobulk profiles first.
-
-### GESERICK_TERT_TARGETS_DN
-
-Status: directly usable gene set.
-
-Useful file:
-
-- `Firma transcriptomica TERT\GESERICK_TERT_TARGETS_DN.v2026.1.Hs.gmt`
-
-Notes:
-
-- Human MSigDB GMT.
-- For mouse expression data, genes should be mapped carefully if using human symbols directly.
-
-### s41467-019-12664-x.pdf
-
-Status: useful as biological background and methods/reference support.
-
-Notes:
-
-- Not an expression input file.
-
-## Priority Ranking
-
-1. `GSE104415`: immediately usable for telomerase-active signature.
-2. `GSE241725`: immediately usable for TERT KO, inflammation, and aging-related colon biology.
-3. `GSE163523`: useful after merging per-sample HTSeq count files.
-4. `GESERICK_TERT_TARGETS_DN`: useful for enrichment/signature interpretation.
-5. `GSE239687`: powerful single-cell dataset, but should be analyzed separately or converted to pseudobulk before integration.
-
+- These are independent studies with different tissues, interventions, ages, and assays. Analyze within study and treat between-study overlap as exploratory.
+- GSE172410 is mixed-cell pseudobulk at present; observed differences may include cell-composition changes and within-cell expression changes.
+- The GSE93957 fallback methylation score is not a validated epigenetic clock unless a validated clock definition and scoring method are supplied.
+- Custom gene sets must be checked for mouse/human compatibility and identifier mapping before enrichment or overlap analysis.

@@ -1,7 +1,6 @@
 contrast_id	dataset_id	test_condition	reference_condition	model_type	description	region
-GSE104415_TERT_high_vs_low	GSE104415	TERT_high	TERT_low	limma_or_deseq2	TERT-high hepatocytes compared with TERT-low hepatocytes	NA
-GSE163523_TAM_cortical_vs_CTL_cortical	GSE163523	TAM_cortical	CTL_cortical	limma_or_deseq2	TERT activation in cortical neurons compared with control	cortical
-GSE163523_TAM_hippocampal_vs_CTL_hippocampal	GSE163523	TAM_hippocampal	CTL_hippocampal	limma_or_deseq2	TERT activation in hippocampal neurons compared with control	hippocampal
-GSE241725_KO_UT_vs_WT_UT	GSE241725	KO_UT	WT_UT	limma_or_deseq2	TERT knockout compared with wild type in untreated colon	NA
-GSE241725_KO_DSS_vs_WT_DSS	GSE241725	KO_DSS	WT_DSS	limma_or_deseq2	TERT knockout compared with wild type in DSS-treated colon	NA
-Gao_TERT_KO_Endothelium_scRNA	Gao_TERT_KO_Endothelium_scRNA	telomerase_KO	senescence	limma_or_deseq2	TERT knockout endothelial scRNA-seq converted to pseudobulk	endothelium
+GSE104415_TERT_high_vs_low	GSE104415	TERT_high	TERT_low	DESeq2	TERT-high hepatocytes compared with TERT-low hepatocytes	NA
+GSE163523_TAM_cortical_vs_CTL_cortical	GSE163523	TAM_cortical	CTL_cortical	DESeq2	TERT activation in cortical neurons compared with control	cortical
+GSE163523_TAM_hippocampal_vs_CTL_hippocampal	GSE163523	TAM_hippocampal	CTL_hippocampal	DESeq2	TERT activation in hippocampal neurons compared with control	hippocampal
+GSE241725_KO_DSS_vs_WT_DSS	GSE241725	KO_DSS	WT_DSS	DESeq2	TERT knockout compared with wild type in DSS-treated colon	NA
+GSE172410_Aging_Muscle_Old_vs_Young	GSE172410_Aging_Muscle	Old	Young	DESeq2	Old (24-month) versus young (6-month) mouse skeletal-muscle pseudobulk	NA

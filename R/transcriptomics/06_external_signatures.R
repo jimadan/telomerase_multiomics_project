@@ -12,11 +12,11 @@ signature <- read_tsv_safely(
 )
 
 aging_genes <- signature %>%
-    dplyr::filter(class == "aging") %>%
+    dplyr::filter(class == "aging_axis_up") %>%
     pull(gene_id)
 
 rejuvenation_genes <- signature %>%
-    dplyr::filter(class == "rejuvenation") %>%
+    dplyr::filter(class == "aging_axis_down") %>%
     pull(gene_id)
 
 tai_list <- list()
@@ -46,24 +46,22 @@ for (obj in datasets_norm) {
         aging_score = if (length(g1) > 0) {
             colMeans(z[g1, , drop = FALSE])
         } else {
-            0
+            rep(NA_real_, ncol(z))
         },
         rejuvenation_score = if (length(g2) > 0) {
             colMeans(z[g2, , drop = FALSE])
         } else {
-            0
+            rep(NA_real_, ncol(z))
         }
     )
 
     tai <- tai %>%
         mutate(
             dataset_id = obj$dataset_id,
-            TAI_core =
-                aging_score -
-                    rejuvenation_score
+            TAI_core = aging_score - rejuvenation_score
         ) %>%
         left_join(
-            obj$metadata,
+            obj$metadata %>% dplyr::select(-dplyr::any_of("dataset_id")),
             by = "sample_id"
         )
 
@@ -71,11 +69,6 @@ for (obj in datasets_norm) {
 }
 
 tai <- bind_rows(tai_list)
-
-tai <- tai %>%
-    mutate(
-        TAI_extended = TAI_core
-    )
 
 write_table(
     tai,

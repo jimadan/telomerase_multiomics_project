@@ -1,10 +1,4 @@
 sample_id	dataset_id	group	condition	batch	sex	age	tissue	platform	species	genotype	treatment	tert_status
-WT_UT_rep1	GSE241725	telomerase_KO	WT_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	WT	Untreated	WT
-WT_UT_rep2	GSE241725	telomerase_KO	WT_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	WT	Untreated	WT
-KO_UT_rep1	GSE241725	telomerase_KO	KO_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	TERT Knockout	Untreated	TERT_KO
-KO_UT_rep2	GSE241725	telomerase_KO	KO_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	TERT Knockout	Untreated	TERT_KO
-VAA_UT_rep1	GSE241725	telomerase_KO	VAA_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	TERT VAA Knockin	Untreated	TERT_VAA
-VAA_UT_rep2	GSE241725	telomerase_KO	VAA_UT	1	unknown	unknown	Colon	RNA-seq	Mus musculus	TERT VAA Knockin	Untreated	TERT_VAA
 WT_DSS_rep1	GSE241725	telomerase_KO	WT_DSS	1	unknown	unknown	Colon	RNA-seq	Mus musculus	WT	DSS treated	WT
 WT_DSS_rep2	GSE241725	telomerase_KO	WT_DSS	1	unknown	unknown	Colon	RNA-seq	Mus musculus	WT	DSS treated	WT
 WT_DSS_rep3	GSE241725	telomerase_KO	WT_DSS	1	unknown	unknown	Colon	RNA-seq	Mus musculus	WT	DSS treated	WT

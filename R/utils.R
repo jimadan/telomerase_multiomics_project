@@ -26,6 +26,47 @@ read_expression_matrix <- function(path) {
   m
 }
 
+standardize_mouse_gene_ids <- function(m, counts = FALSE) {
+  ids <- rownames(m)
+  if (is.null(ids) || !any(grepl("^ENSMUSG", ids))) return(m)
+
+  if (!requireNamespace("AnnotationDbi", quietly = TRUE) ||
+      !requireNamespace("org.Mm.eg.db", quietly = TRUE)) {
+    stop("AnnotationDbi and org.Mm.eg.db are required to map Ensembl gene IDs")
+  }
+
+  clean_ids <- sub("\\.[0-9]+$", "", ids)
+  ensembl_ids <- unique(clean_ids[grepl("^ENSMUSG", clean_ids)])
+  valid_keys <- intersect(
+    ensembl_ids,
+    AnnotationDbi::keys(org.Mm.eg.db::org.Mm.eg.db, keytype = "ENSEMBL")
+  )
+  symbols <- setNames(character(), character())
+  if (length(valid_keys) > 0L) {
+    symbols <- AnnotationDbi::mapIds(
+      org.Mm.eg.db::org.Mm.eg.db,
+      keys = valid_keys,
+      keytype = "ENSEMBL",
+      column = "SYMBOL",
+      multiVals = "first"
+    )
+  }
+  mapped <- unname(symbols[clean_ids])
+  target_ids <- ifelse(is.na(mapped) | !nzchar(mapped), clean_ids, mapped)
+
+  if (anyDuplicated(target_ids)) {
+    collapsed <- rowsum(m, group = target_ids, reorder = FALSE)
+    if (!counts) {
+      n_per_gene <- table(factor(target_ids, levels = rownames(collapsed)))
+      collapsed <- collapsed / as.numeric(n_per_gene)
+    }
+    m <- collapsed
+  } else {
+    rownames(m) <- target_ids
+  }
+  m
+}
+
 detect_count_matrix <- function(m) {
   x <- m[is.finite(m)]
   all(x >= 0) && mean(abs(x - round(x)) < 1e-8) > 0.98
@@ -56,6 +97,10 @@ run_limma <- function(mat, meta, test, ref) {
 
   if (ncol(mat) < 2) {
     stop("Not enough samples")
+  }
+
+  if (length(unique(meta$condition)) < 2) {
+    stop("Comparison requires two groups.")
   }
 
   meta$condition <- droplevels(

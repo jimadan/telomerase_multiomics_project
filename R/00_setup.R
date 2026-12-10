@@ -1,4 +1,3 @@
-rm(list = ls())
 options(stringsAsFactors = FALSE, scipen = 999)
 set.seed(1234)
 
@@ -37,6 +36,7 @@ dirs <- c(
   "data/processed",
   "data/processed/transcriptomics",
   "data/processed/epigenomics",
+  "data/processed/integration",
   "results/transcriptomics/qc",
   "results/transcriptomics/differential_expression",
   "results/transcriptomics/enrichment",
@@ -47,7 +47,7 @@ dirs <- c(
   "results/epigenomics/DMR",
   "results/epigenomics/epigenetic_age",
   "results/integration",
-  "results/multiomics"
+  "results/integration/figures"
 )
 
 walk(dirs, ~ dir.create(.x, recursive = TRUE, showWarnings = FALSE))

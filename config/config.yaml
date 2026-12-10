@@ -1,4 +1,4 @@
-project: telomerase-aging-multiomics
+project: telomerase-aging-cross-study
 
 paths:
   data: data
