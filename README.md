@@ -73,4 +73,4 @@ AI tools assisted with code editing, documentation, and troubleshooting. The pro
 
 ## Reuse
 
-Cite the original GEO studies when presenting or reusing their data, and report the input files, sample handling, contrasts, software versions, and model used. No software license is currently specified, so this repository does not grant reuse or redistribution rights.
+Cite the original GEO studies when presenting or reusing their data, and report the input files, sample handling, contrasts, software versions, and model used. The software in this repository is licensed under the [MIT License](LICENSE). This license does not apply to third-party datasets or other materials with separate terms.
