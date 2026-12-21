@@ -5,7 +5,9 @@ suppressPackageStartupMessages({
   library(ggrepel)
   library(matrixStats)
 })
+
 source("R/utils.R")
+
 dir.create("data/processed/transcriptomics", recursive = TRUE, showWarnings = FALSE)
 
 datasets <- load_config(

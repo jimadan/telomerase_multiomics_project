@@ -10,6 +10,10 @@ de_results <- readRDS("data/processed/transcriptomics/de_results.rds")
 gene_sets_config <- load_config("config/gene_sets.tsv", c("source", "file_or_collection"))
 
 load_config_gene_sets <- function(config) {
+  # Config rows can describe different biological tags for the same source
+  # collection. Load each collection/file once to avoid duplicate pathways
+  # inflating the multiple-testing universe.
+  config <- config %>% distinct(source, file_or_collection, .keep_all = TRUE)
   sets <- list()
   for (i in seq_len(nrow(config))) {
     row <- config[i, ]
@@ -34,6 +38,13 @@ load_config_gene_sets <- function(config) {
   }
   sets <- sets[lengths(sets) >= 15L]
   if (length(sets) == 0L) stop("No usable gene sets were loaded")
+  duplicate_names <- duplicated(names(sets))
+  if (any(duplicate_names)) {
+    message("Removing ", sum(duplicate_names), " duplicate pathway names")
+    sets <- sets[!duplicate_names]
+  }
+  if (anyDuplicated(names(sets))) stop("Gene-set names must be unique before fgsea")
+  message("Loaded ", length(sets), " unique gene sets")
   sets
 }
 

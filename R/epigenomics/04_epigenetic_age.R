@@ -18,7 +18,7 @@ storage.mode(beta) <- "numeric"
 # No validated clock coefficients are currently configured. This is a
 # descriptive mean-methylation proxy across the most variable CpGs only.
 vars <- matrixStats::rowVars(beta, na.rm = TRUE)
-valid <- which(is.finite(vars))
+valid <- which(is.finite(vars) & vars > 0)
 if (length(valid) == 0L) stop("No variable CpGs available for proxy score")
 top_cpg <- valid[order(vars[valid], decreasing = TRUE)]
 top_cpg <- head(top_cpg, min(500L, length(top_cpg)))

@@ -54,6 +54,16 @@ normalize_methylation <- function(row) {
 
   m <- m[rowVars(m, na.rm = TRUE) > 0, , drop = FALSE]
 
+  # Keep the QC plot's methylation summary aligned with the exploratory age
+  # proxy: both use the same top 500 variable CpGs and beta-value matrix.
+  site_vars <- matrixStats::rowVars(m, na.rm = TRUE)
+  variable_sites <- which(is.finite(site_vars))
+  top_sites <- head(
+    variable_sites[order(site_vars[variable_sites], decreasing = TRUE)],
+    500L
+  )
+  mean_variable_CpG_methylation_proxy <- colMeans(m[top_sites, , drop = FALSE], na.rm = TRUE)
+
   if (row$data_type != "WGBS") {
     m <- normalizeBetweenArrays(m)
   }
@@ -71,6 +81,7 @@ normalize_methylation <- function(row) {
     sample_id = colnames(m),
     dataset_id = id,
     mean_methylation = colMeans(m, na.rm = TRUE),
+    mean_variable_CpG_methylation_proxy = mean_variable_CpG_methylation_proxy,
     detected_sites = colSums(is.finite(m))
   ) %>%
     left_join(meta, by = c("sample_id", "dataset_id"))

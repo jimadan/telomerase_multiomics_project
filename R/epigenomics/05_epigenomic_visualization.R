@@ -7,10 +7,15 @@ dir.create(outdir, recursive = TRUE, showWarnings = FALSE)
 qc_file <- "results/epigenomics/qc/GSE93957_QC.tsv"
 if (file.exists(qc_file)) {
   qc <- read_tsv_safely(qc_file)
-  if (all(c("organ", "mean_methylation") %in% names(qc))) {
-    p <- ggplot(qc, aes(x = organ, y = mean_methylation, color = condition)) +
+  qc_score <- "mean_variable_CpG_methylation_proxy"
+  if (all(c("organ", qc_score) %in% names(qc))) {
+    p <- ggplot(qc, aes(x = organ, y = .data[[qc_score]], color = condition)) +
       geom_point(position = position_jitter(width = 0.12), size = 2) +
-      labs(x = "Tissue", y = "Mean beta value", color = "Age group") +
+      labs(
+        title = "Exploratory methylation proxy by tissue",
+        subtitle = "Mean beta value across the 500 most variable CpGs; same score as epigenetic_age.png",
+        x = "Tissue", y = "Mean beta value", color = "Age group"
+      ) +
       theme_bw() + theme(axis.text.x = element_text(angle = 35, hjust = 1))
     ggsave(file.path(outdir, "QC_mean_methylation.png"), p, width = 8, height = 5, dpi = 300)
   }

@@ -34,7 +34,7 @@ The cross-study overlap is summarized in `results/integration/exploratory_cross_
 
 ## Running the project
 
-Run commands from the repository root. You need R with the packages used by the scripts and Snakemake available in your environment. The workflow uses `Rscript` from `PATH` by default; set the `RSCRIPT` environment variable if you need to choose a specific R installation.
+Run commands from the repository root. You need R with the packages used by the scripts and Snakemake available in your environment. On Windows, the workflow prefers `C:\Program Files\R\R-4.6.2\bin\x64\Rscript.exe` when present; otherwise it uses `Rscript` from `PATH`. Set the `RSCRIPT` environment variable to choose a specific installation when the Windows 4.6.2 path is not present.
 
 ```bash
 snakemake --cores 4

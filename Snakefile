@@ -4,11 +4,13 @@ import shutil
 
 configfile: "config/config.yaml"
 
-RSCRIPT = os.environ.get("RSCRIPT") or shutil.which("Rscript")
-if RSCRIPT is None and os.name == "nt":
+RSCRIPT = None
+if os.name == "nt":
     windows_rscript = r"C:\Program Files\R\R-4.6.2\bin\x64\Rscript.exe"
     if os.path.exists(windows_rscript):
         RSCRIPT = windows_rscript
+if RSCRIPT is None:
+    RSCRIPT = os.environ.get("RSCRIPT") or shutil.which("Rscript")
 if RSCRIPT is None:
     raise Exception("Rscript not found; configure R-4.6.2 or add Rscript to PATH")
 
